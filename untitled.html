@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎄 Secret Santa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#0b3d2e;
+  color:#f5f0e6;
+  font-family:Arial,Helvetica,sans-serif;
+  padding:15px;
+  font-size:16px;
+  min-height:100vh;
+}
+.wrap{max-width:500px;margin:0 auto}
+h1{
+  font-size:24px;
+  text-align:center;
+  color:#f7d774;
+  margin:8px 0 6px;
+  text-shadow:1px 1px 2px #000;
+}
+.sub{
+  text-align:center;
+  font-size:12px;
+  color:#8aaa9a;
+  margin-bottom:16px;
+  letter-spacing:1px;
+}
+.box{
+  background:#145a3a;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:14px;
+  border:1px solid #0e4a30;
+  box-shadow:0 2px 6px rgba(0,0,0,0.3);
+}
+h2{
+  font-size:13px;
+  color:#c9b98a;
+  margin:0 0 10px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  border-bottom:1px dashed #2e7d5a;
+  padding-bottom:6px;
+}
+input,select{
+  width:100%;
+  padding:14px;
+  border-radius:30px;
+  border:1px solid #2e7d5a;
+  background:#0e3d2a;
+  color:#f5f0e6;
+  font-size:16px;
+  margin-bottom:10px;
+  font-family:inherit;
+}
+input:focus,select:focus{outline:none;border-color:#f7d774}
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:30px;
+  font-size:16px;
+  font-weight:bold;
+  background:#2e7d5a;
+  color:#f5f0e6;
+  margin-bottom:10px;
+  cursor:pointer;
+  box-shadow:0 3px 0 #0e4a30;
+  font-family:inherit;
+}
+button:active{opacity:0.8;box-shadow:0 1px 0 #0e4a30}
+button.gold{background:#b8860b;color:#fff8e7;box-shadow:0 3px 0 #7a5a08}
+button.red{background:#b22222;color:#fff8e7;box-shadow:0 3px 0 #7a0e0e}
+button.small{padding:10px;font-size:13px;margin-bottom:6px}
+.tag{
+  background:#b22222;
+  color:#fff8e7;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+}
+.small{font-size:12px;color:#8aaa9a;text-align:center;margin:5px 0 0}
+.msg{
+  text-align:center;
+  font-size:13px;
+  color:#c9b98a;
+  padding:10px;
+  background:#0e3d2a;
+  border-radius:20px;
+  margin-top:10px;
+}
+.player-row{
+  background:#0e3d2a;
+  padding:12px 15px;
+  border-radius:25px;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-left:4px solid #b8860b;
+}
+.player-row .name{font-weight:bold;word-break:break-word}
+.player-row .badge{
+  font-size:10px;
+  background:#2e7d5a;
+  padding:3px 8px;
+  border-radius:20px;
+  color:#f7d774;
+  white-space:nowrap;
+  margin-left:6px;
+}
+.wish-item{
+  background:#0e3d2a;
+  padding:12px 15px;
+  border-radius:20px;
+  margin-bottom:8px;
+  border-left:4px solid #f7d774;
+  font-size:14px;
+  word-break:break-word;
+}
+.wish-item .num{
+  color:#b8860b;
+  font-weight:bold;
+  margin-right:6px;
+}
+.secret-box{
+  background:#0e3d2a;
+  border-radius:10px;
+  padding:18px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+  color:#f7d774;
+  border-left:5px solid #c9a227;
+  word-break:break-word;
+  margin-bottom:10px;
+}
+.hidden{display:none!important}
+.center{text-align:center}
+.lock{
+  font-size:13px;
+  color:#c9b98a;
+  background:#0e3d2a;
+  padding:10px;
+  border-radius:20px;
+  text-align:center;
+  margin-top:8px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🎄 Secret Santa</h1>
+  <p class="sub" id="subtitle">loading...</p>
+
+  <!-- ============ LOGIN / ENROLL ============ -->
+  <div id="screenLogin">
+    <div class="box">
+      <h2>🎅 Join the Game</h2>
+      <input type="text" id="loginName" placeholder="Your name..." maxlength="20" autocomplete="off">
+      <input type="text" id="loginPin" placeholder="4-digit PIN (your password)" maxlength="4" inputmode="numeric" autocomplete="off">
+      <button class="gold" onclick="doLogin()">✨ Enroll / Enter</button>
+      <p class="small">First time? Pick any name + PIN. Returning? Use same name + PIN.</p>
+      <p class="small" style="color:#b8860b;margin-top:8px;">👑 Admin: enter name <b>ADMIN</b> with PIN <b>1234</b></p>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN SCREEN ============ -->
+  <div id="screenAdmin" class="hidden">
+    <div class="box">
+      <h2>👑 Admin Panel <span class="tag">ADMIN</span></h2>
+      <p class="small" style="text-align:left">You control everything.</p>
+    </div>
+
+    <div class="box">
+      <h2>👥 Enrolled Players (<span id="adminCount">0</span>)</h2>
+      <div id="adminPlayers"></div>
+      <p class="small" id="shuffleStatus">Not shuffled yet</p>
+      <button class="red" onclick="doShuffle()">🎲 Shuffle & Assign Santas</button>
+      <button class="small" onclick="resetAssignments()">↺ Reset Assignments</button>
+      <button class="red small" onclick="clearAll()">🗑️ Clear ALL data</button>
+    </div>
+
+    <div class="box">
+      <h2>🎁 All Wishlists (admin view)</h2>
+      <div id="adminWishes"></div>
+    </div>
+
+    <div class="box">
+      <h2>🔐 Assignments</h2>
+      <div id="adminAssignments"></div>
+    </div>
+
+    <button class="small" onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <!-- ============ PLAYER SCREEN ============ -->
+  <div id="screenPlayer" class="hidden">
+    <div class="box">
+      <h2>🎅 You are <span id="playerName" class="tag" style="background:#2e7d5a;color:#f7d774">-</span></h2>
+      <p class="small" style="text-align:left">Add up to 3 wishes. Only your Secret Santa can see them.</p>
+    </div>
+
+    <div class="box">
+      <h2>🎁 My Wishlist (<span id="wishCount">0</span>/3)</h2>
+      <div id="myWishes"></div>
+      <div id="wishForm">
+        <input type="text" id="wishInput" placeholder="Add a wish (e.g. red scarf)" maxlength="60">
+        <button class="gold" onclick="addWish()">➕ Add Wish</button>
+      </div>
+      <p class="small" id="wishLock"></p>
+    </div>
+
+    <div class="box">
+      <h2>🤫 I am Secret Santa for...</h2>
+      <div id="santaFor"></div>
+      <div id="theirWishes"></div>
+    </div>
+
+    <button class="small" onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <p class="msg" id="msg">Connecting...</p>
+</div>
+
+<!-- Firebase SDK (compat = works on all phones) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ================================================================
+// ⚠️ PASTE YOUR FIREBASE CONFIG BELOW (see setup steps)
+// ================================================================
+var firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT.firebaseapp.com",
+  databaseURL: "https://PASTE_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "PASTE_PROJECT",
+  storageBucket: "PASTE_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+// ================================================================
+
+var db = null;
+var ready = false;
+var currentUser = null;   // {name, pin, isAdmin}
+var DATA = { players: {}, assignments: {}, shuffled: false };
+
+var ADMIN_NAME = "ADMIN";
+var ADMIN_PIN  = "1234";
+
+function initFirebase() {
+  try {
+    if (firebaseConfig.apiKey.indexOf("PASTE") === 0) {
+      setMsg("⚠️ Firebase not configured. Paste config first.");
+      return;
+    }
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    ready = true;
+    setMsg("Connected ✅");
+
+    // live sync
+    db.ref("players").on("value", function(s){ DATA.players = s.val() || {}; refreshAll(); });
+    db.ref("assignments").on("value", function(s){ DATA.assignments = s.val() || {}; refreshAll(); });
+    db.ref("shuffled").on("value", function(s){ DATA.shuffled = !!s.val(); refreshAll(); });
+  } catch(e) {
+    setMsg("❌ Init error: " + e.message);
+  }
+}
+
+// ---------- LOGIN ----------
+function doLogin() {
+  if (!ready) { setMsg("Not connected yet, wait..."); return; }
+  var name = document.getElementById("loginName").value.replace(/^\s+|\s+$/g,"");
+  var pin  = document.getElementById("loginPin").value.replace(/^\s+|\s+$/g,"");
+  if (name === "") { setMsg("⚠️ Enter your name"); return; }
+  if (pin.length < 4) { setMsg("⚠️ PIN must be 4 digits"); return; }
+
+  // Admin check
+  if (name.toUpperCase() === ADMIN_NAME) {
+    if (pin !== ADMIN_PIN) { setMsg("❌ Wrong admin PIN"); return; }
+    currentUser = { name: ADMIN_NAME, pin: pin, isAdmin: true };
+    showScreen("admin");
+    refreshAll();
+    return;
+  }
+
+  // Player: check existing
+  var existing = DATA.players[name];
+  if (existing) {
+    if (existing.pin !== pin) { setMsg("❌ Wrong PIN for " + name); return; }
+    currentUser = { name: name, pin: pin, isAdmin: false };
+    showScreen("player");
+    refreshAll();
+    return;
+  }
+
+  // New player enroll
+  db.ref("players/" + name).set({ pin: pin, joined: Date.now() }, function(err){
+    if (err) { setMsg("❌ Save failed: " + err.message); return; }
+    currentUser = { name: name, pin: pin, isAdmin: false };
+    setMsg("🎉 Enrolled! Welcome " + name);
+    showScreen("player");
+  });
+}
+
+function logout() {
+  currentUser = null;
+  showScreen("login");
+  document.getElementById("loginName").value = "";
+  document.getElementById("loginPin").value = "";
+  setMsg("Logged out");
+}
+
+function showScreen(which) {
+  document.getElementById("screenLogin").className  = (which === "login")  ? "" : "hidden";
+  document.getElementById("screenAdmin").className  = (which === "admin")  ? "" : "hidden";
+  document.getElementById("screenPlayer").className = (which === "player") ? "" : "hidden";
+}
+
+// ---------- REFRESH ----------
+function refreshAll() {
+  if (!ready) return;
+  var names = Object.keys(DATA.players || {});
+
+  // subtitle
+  document.getElementById("subtitle").innerHTML =
+    names.length + " enrolled · " + (DATA.shuffled ? "santas assigned 🎲" : "waiting for shuffle");
+
+  // admin
+  if (currentUser && currentUser.isAdmin) {
+    document.getElementById("adminCount").innerHTML = names.length;
+    document.getElementById("shuffleStatus").innerHTML =
+      DATA.shuffled ? "✅ Shuffled — assignments are live" : "⏳ Not shuffled yet";
+    renderAdminPlayers(names);
+    renderAdminWishes(names);
+    renderAdminAssignments();
+  }
+
+  // player
+  if (currentUser && !currentUser.isAdmin) {
+    document.getElementById("playerName").innerHTML = currentUser.name;
+    renderMyWishes();
+    renderSantaFor();
+  }
+}
+
+function renderAdminPlayers(names) {
+  var el = document.getElementById("adminPlayers");
+  if (names.length === 0) { el.innerHTML = '<p class="small">No one enrolled yet</p>'; return; }
+  var h = "";
+  for (var i=0;i<names.length;i++) {
+    var n = names[i];
+    var wishCount = ((DATA.players[n].wishes)||[]).length;
+    h += '<div class="player-row"><span class="name">'+esc(n)+'</span>'+
+         '<span class="badge">'+wishCount+'/3 wishes</span></div>';
+  }
+  el.innerHTML = h;
+}
+
+function renderAdminWishes(names) {
+  var el = document.getElementById("adminWishes");
+  var h = "";
+  var any = false;
+  for (var i=0;i<names.length;i++) {
+    var n = names[i];
+    var w = (DATA.players[n].wishes)||[];
+    if (w.length === 0) continue;
+    any = true;
+    h += '<div class="player-row" style="border-left-color:#f7d774"><span class="name">🎁 '+esc(n)+'</span></div>';
+    for (var j=0;j<w.length;j++) {
+      h += '<div class="wish-item"><span class="num">'+(j+1)+'.</span>'+esc(w[j])+'</div>';
+    }
+  }
+  if (!any) h = '<p class="small">No wishes added yet</p>';
+  el.innerHTML = h;
+}
+
+function renderAdminAssignments() {
+  var el = document.getElementById("adminAssignments");
+  var a = DATA.assignments || {};
+  var keys = Object.keys(a);
+  if (keys.length === 0) { el.innerHTML = '<p class="small">No assignments yet</p>'; return; }
+  var h = "";
+  for (var i=0;i<keys.length;i++) {
+    h += '<div class="player-row"><span class="name">'+esc(keys[i])+'</span>'+
+         '<span class="badge">🎅 → '+esc(a[keys[i]])+'</span></div>';
+  }
+  el.innerHTML = h;
+}
+
+function renderMyWishes() {
+  var me = DATA.players[currentUser.name] || {};
+  var w = me.wishes || [];
+  document.getElementById("wishCount").innerHTML = w.length;
+  var el = document.getElementById("myWishes");
+  if (w.length === 0) { el.innerHTML = '<p class="small">No wishes yet</p>'; }
+  else {
+    var h = "";
+    for (var i=0;i<w.length;i++) {
+      h += '<div class="wish-item"><span class="num">'+(i+1)+'.</span>'+esc(w[i])+
+           ' <button class="small" style="width:auto;display:inline-block;padding:4px 10px;margin:0 0 0 8px;font-size:11px;background:#b22222;box-shadow:none" onclick="removeWish('+i+')">✕</button></div>';
+    }
+    el.innerHTML = h;
+  }
+  if (w.length >= 3) {
+    document.getElementById("wishForm").className = "hidden";
+    document.getElementById("wishLock").innerHTML = "🔒 You have added all 3 wishes";
+  } else {
+    document.getElementById("wishForm").className = "";
+    document.getElementById("wishLock").innerHTML = "";
+  }
+}
+
+function renderSantaFor() {
+  var a = DATA.assignments || {};
+  var target = a[currentUser.name];
+  var el = document.getElementById("santaFor");
+  var wishEl = document.getElementById("theirWishes");
+
+  if (!DATA.shuffled || !target) {
+    el.innerHTML = '<div class="lock">⏳ Waiting for admin to shuffle...</div>';
+    wishEl.innerHTML = "";
+    return;
+  }
+  el.innerHTML = '<div class="secret-box">🎅 You are Secret Santa for<br><span style="font-size:30px">'+esc(target)+'</span></div>';
+  var tw = ((DATA.players[target]||{}).wishes)||[];
+  if (tw.length === 0) {
+    wishEl.innerHTML = '<p class="small">'+esc(target)+' has not added wishes yet</p>';
+  } else {
+    var h = '<h2 style="margin-top:14px">🎁 '+esc(target)+'\'s Wishlist</h2>';
+    for (var i=0;i<tw.length;i++) {
+      h += '<div class="wish-item"><span class="num">'+(i+1)+'.</span>'+esc(tw[i])+'</div>';
+    }
+    wishEl.innerHTML = h;
+  }
+}
+
+// ---------- WISHES ----------
+function addWish() {
+  var input = document.getElementById("wishInput");
+  var text = input.value.replace(/^\s+|\s+$/g,"");
+  if (text === "") { setMsg("⚠️ Enter a wish"); return; }
+  if (text.length > 60) { setMsg("⚠️ Too long (max 60)"); return; }
+  var me = DATA.players[currentUser.name] || {};
+  var w = me.wishes || [];
+  if (w.length >= 3) { setMsg("🔒 Max 3 wishes"); return; }
+  w.push(text);
+  db.ref("players/" + currentUser.name + "/wishes").set(w, function(err){
+    if (err) setMsg("❌ Failed: " + err.message);
+    else { input.value = ""; setMsg("🎁 Wish added"); }
+  });
+}
+
+function removeWish(idx) {
+  var me = DATA.players[currentUser.name] || {};
+  var w = me.wishes || [];
+  if (idx < 0 || idx >= w.length) return;
+  w.splice(idx, 1);
+  db.ref("players/" + currentUser.name + "/wishes").set(w, function(err){
+    if (!err) setMsg("🗑️ Wish removed");
+  });
+}
+
+// ---------- SHUFFLE ----------
+function doShuffle() {
+  if (!currentUser || !currentUser.isAdmin) return;
+  var names = Object.keys(DATA.players || {});
+  if (names.length < 2) { setMsg("⚠️ Need at least 2 players to shuffle"); return; }
+  if (DATA.shuffled && !confirm("Already shuffled. Re-shuffle and erase current assignments?")) return;
+
+  // Fisher-Yates
+  var arr = names.slice();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  // ensure no one is their own santa (derangement)
+  var tries = 0;
+  while (tries < 100) {
+    var bad = false;
+    for (var k = 0; k < names.length; k++) {
+      if (names[k] === arr[k]) { bad = true; break; }
+    }
+    if (!bad) break;
+    // re-shuffle
+    for (var i2 = arr.length - 1; i2 > 0; i2--) {
+      var j2 = Math.floor(Math.random() * (i2 + 1));
+      var t2 = arr[i2]; arr[i2] = arr[j2]; arr[j2] = t2;
+    }
+    tries++;
+  }
+
+  var assignments = {};
+  for (var m = 0; m < names.length; m++) {
+    assignments[names[m]] = arr[m];
+  }
+  // save
+  db.ref("assignments").set(assignments, function(err){
+    if (err) { setMsg("❌ Shuffle save failed"); return; }
+    db.ref("shuffled").set(true, function(){
+      setMsg("🎲 Shuffled! Each player now sees their santa target.");
+    });
+  });
+}
+
+function resetAssignments() {
+  if (!currentUser || !currentUser.isAdmin) return;
+  if (!confirm("Reset all assignments? Players will see 'waiting' again.")) return;
+  db.ref("assignments").remove(function(){
+    db.ref("shuffled").set(false, function(){
+      setMsg("↺ Assignments reset");
+    });
+  });
+}
+
+function clearAll() {
+  if (!currentUser || !currentUser.isAdmin) return;
+  if (!confirm("Delete EVERYTHING (all players, wishes, assignments)?")) return;
+  db.ref().remove(function(err){
+    if (!err) setMsg("🗑️ All data cleared");
+  });
+}
+
+// ---------- HELPERS ----------
+function esc(s) {
+  if (s === undefined || s === null) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function setMsg(t) { document.getElementById("msg").innerHTML = t; }
+
+// ---------- START ----------
+initFirebase();
+</script>
+</body>
+</html>
